@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<!-- TELEFON UCHUN SOZLAMALAR -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="Asadbek MKT">
+<meta name="theme-color" content="#1a1a1a">
+
+<title>Asadbek Market - Kassa</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Oswald:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!-- PWA MANIFEST (DATA URI) - Bu orqali telefonda ikonka va ism ko'rinadi -->
+<link rel="manifest" href='data:application/manifest+json;base64,ewogICJuYW1lIjogIkFzYWRiZWsgTWFya2V0IEtlc3NhIiwKICAic2hvcnRfbmFtZSI6ICJLYXNzYSIsCiAgInN0YXJ0X3VybCI6ICIuIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiYmFja2dyb3VuZF9jb2xvciI6ICIjMWExYTFhIiwKICAidGhlbWVfY29sb3IiOiAiIzFhMWExYSIsCiAgImljb25zIjogWwogICAgewogICAgICAic3JjIjogImh0dHBzOi8vdmlhLnBsYWNlaG9sZGVyLmNvbS8xOTIiLAogICAgICAic2l6ZXMiOiAiMTkyeDE5MiIsCiAgICAgICJ0eXBlIjogImltYWdlL3BuZyIKICAgIH0KICBdCn0='>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0; -webkit-tap-highlight-color: transparent;}
+:root{
+  --bg:#1a1a1a;--panel:#242424;--panel2:#2c2c2c;--border:#3a3a3a;
+  --green:#22c55e;--green-dim:#16a34a;--green-dark:#14532d;
+  --amber:#f59e0b;--red:#ef4444;--blue:#60a5fa;
+  --text:#f0f0f0;--text2:#a0a0a0;--text3:#555;
+  --mono:'Share Tech Mono',monospace;--head:'Oswald',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+/* LOGIN MOBILE OPTIMIZATION */
+#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px}
+.lbox{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:30px 24px;width:100%;max-width:340px;text-align:center;box-shadow: 0 4px 20px rgba(0,0,0,0.5)}
+.llogo{font-family:var(--head);font-size:1.6rem;font-weight:700;color:var(--green);letter-spacing:2px}
+.llogo span{color:var(--amber)}
+.lsub{font-family:var(--mono);font-size:0.6rem;color:var(--text3);letter-spacing:2px;margin-bottom:20px;margin-top:2px}
+.pdots{display:flex;justify-content:center;gap:12px;margin-bottom:20px}
+.pd{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--text3);transition:all 0.15s}
+.pd.on{background:var(--green);border-color:var(--green);box-shadow:0 0 8px rgba(34,197,94,0.5)}
+.npad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.nb{padding:16px;font-size:1.2rem;font-family:var(--mono);background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);cursor:pointer;transition:all 0.1s;user-select: none}
+.nb:active{background:var(--green);transform:scale(0.95);color:#fff}
+.nb.del{color:var(--red)}
+.lerr{font-family:var(--mono);font-size:0.75rem;color:var(--red);height:18px;margin-top:5px}
+.lhint{font-family:var(--mono);font-size:0.55rem;color:var(--text3);margin-top:10px}
+
+.hdr{height:45px;background:#111;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 15px;flex-shrink:0}
+.hlogo{font-family:var(--head);font-size:1rem;font-weight:700;color:var(--green);letter-spacing:2px}
+.hlogo span{color:var(--amber)}
+.hright{display:flex;align-items:center;gap:10px}
+.rtag{font-family:var(--mono);font-size:0.6rem;color:var(--green);border:1px solid var(--green-dim);padding:3px 8px;border-radius:4px;letter-spacing:1px}
+.hclock{font-family:var(--mono);font-size:0.65rem;color:var(--text2)}
+.hbtn{background:transparent;border:1px solid var(--border);color:var(--text2);padding:4px 12px;border-radius:6px;font-size:0.65rem;cursor:pointer;font-family:'Inter',sans-serif}
+.hbtn:active{background:#333}
+
+#app{display:none;flex:1;overflow:hidden;flex-direction:column}
+.pos{display:flex;height:100%;overflow:hidden;flex-direction: column} /* Mobile: Stack vertical */
+
+/* LEFT (Products) */
+.left{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;order: 1}
+.sbar{padding:8px 10px;border-bottom:1px solid var(--border);background:var(--panel);display:flex;gap:6px}
+.sbar input{flex:1;background:#111;border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 10px;font-size:0.85rem;font-family:'Inter',sans-serif; border-radius: 8px;}
+.sbar input:focus{outline:none;border-color:var(--green-dim)}
+.scbtn{background:#111;border:1px solid var(--border);border-radius:6px;padding:6px 12px;color:var(--text3);font-size:0.7rem;cursor:pointer;white-space:nowrap;font-family:var(--mono)}
+.scbtn:active{color:var(--green)}
+.bcrow{padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;gap:5px}
+.bcrow input{flex:1;background:#111;border:1px solid var(--border);border-radius:6px;color:var(--text);padding:6px 10px;font-family:var(--mono);font-size:0.85rem}
+.bcrow input:focus{outline:none;border-color:var(--green-dim)}
+.bcrow button{background:var(--green-dim);border:none;border-radius:6px;padding:6px 14px;color:#fff;font-size:0.75rem;cursor:pointer;font-weight:600}
+.tabs{display:flex;background:var(--panel);border-bottom:1px solid var(--border);overflow-x:auto}
+.tab{padding:8px 16px;font-size:0.7rem;font-weight:600;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;transition:all 0.12s;letter-spacing:0.5px;white-space: nowrap}
+.tab.on{color:var(--green);border-bottom-color:var(--green)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;padding:8px;overflow-y:auto;flex:1}
+.pc{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 6px;cursor:pointer;transition:all 0.12s;text-align:center;user-select: none}
+.pc:active{background:var(--green-dim);transform:scale(0.97)}
+.pc.out{opacity:0.35;cursor:not-allowed}
+.pcn{font-size:0.75rem;font-weight:600;margin-bottom:4px;line-height:1.2}
+.pcp{font-family:var(--mono);font-size:0.8rem;color:var(--green);margin-bottom:2px}
+.pcq{font-size:0.6rem;color:var(--text3)}
+
+/* RIGHT: CART (Mobile Optimized) */
+.right{width:100%;min-height: 180px;max-height: 40vh;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--border);flex-shrink:0;order: 2}
+.rhead{padding:8px 12px;background:#111;display:flex;align-items:center;justify-content:space-between;border-bottom: 1px solid var(--border)}
+.rht{font-family:var(--mono);font-size:0.65rem;color:var(--text2);letter-spacing:2px}
+.rhc{font-family:var(--mono);font-size:0.6rem;color:var(--text3)}
+.tape{flex:1;overflow-y:auto;padding:2px 0}
+.ri{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid #2e2e2e}
+.ri:active{background:#2a2a2a}
+.rinum{font-family:var(--mono);font-size:0.6rem;color:var(--text3);min-width:14px}
+.riinfo{flex:1;min-width:0}
+.riname{font-size:0.8rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.risub{font-family:var(--mono);font-size:0.6rem;color:var(--text2)}
+.riqc{display:flex;align-items:center;gap:4px}
+.riqb{width:24px;height:24px;background:var(--panel2);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;user-select: none}
+.riqb:active{background:var(--green);color:#fff}
+.riqn{font-family:var(--mono);font-size:0.75rem;min-width:24px;text-align:center}
+.ripr{font-family:var(--mono);font-size:0.8rem;color:var(--green);min-width:60px;text-align:right}
+.ridel{background:transparent;border:none;color:var(--text3);font-size:1rem;cursor:pointer;padding:0 6px;line-height:1}
+.remp{padding:20px 12px;text-align:center;color:var(--text3);font-size:0.7rem;font-family:var(--mono)}
+
+.tarea{border-top:1px solid var(--border);padding:10px 12px;background:#111}
+.trows{margin-bottom:6px}
+.trow{display:flex;justify-content:space-between;font-family:var(--mono);font-size:0.6rem;color:var(--text3);margin-bottom:2px}
+.tmain{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-top:1px solid var(--border)}
+.tml{font-family:var(--head);font-size:0.9rem;font-weight:700;letter-spacing:1px}
+.tmv{font-family:var(--mono);font-size:1.2rem;color:var(--green)}
+.abts{display:flex;gap:8px}
+.bpay{flex:2;background:var(--green);border:none;border-radius:8px;color:#fff;font-size:0.9rem;font-weight:700;padding:12px;cursor:pointer;font-family:var(--head);letter-spacing:1px;transition:all 0.12s}
+.bpay:active{background:var(--green-dim);transform:scale(0.98)}
+.bpay:disabled{background:var(--text3);cursor:not-allowed}
+.bclr{flex:1;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text3);font-size:0.7rem;padding:12px;cursor:pointer;font-family:'Inter',sans-serif}
+.bclr:active{border-color:#555;color:var(--text2)}
+
+/* BOSS (Hidden on mobile mostly, but logic kept) */
+.bwrap{flex:1;overflow-y:auto;padding:14px}
+.btabs{display:flex;gap:5px;margin-bottom:14px;overflow-x: auto}
+.btab{background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:8px 16px;font-size:0.7rem;font-weight:600;cursor:pointer;color:var(--text2);transition:all 0.12s; white-space: nowrap}
+.btab.on{background:var(--green);border-color:var(--green);color:#fff}
+.srow{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.sb{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:12px}
+.sbl{font-size:0.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.sbv{font-family:var(--mono);font-size:0.9rem;font-weight:700}
+.sbv.g{color:var(--green)}.sbv.r{color:var(--red)}.sbv.a{color:var(--amber)}.sbv.b{color:var(--blue)}
+.sec{background:var(--panel2);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:10px}
+.sech{padding:8px 12px;border-bottom:1px solid var(--border);background:#1a1a1a}
+.secht{font-size:0.65rem;font-weight:600;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase}
+.secb{padding:12px}
+table.pt{width:100%;border-collapse:collapse;font-size:0.7rem}
+.pt th{color:var(--text3);font-size:0.6rem;text-align:left;padding:5px 8px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:0.5px;font-weight:600}
+.pt td{padding:8px 5px;border-bottom:1px solid #2e2e2e;color:var(--text2)}
+.pt tr:last-child td{border-bottom:none}
+.pt tr:hover td{background:#2a2a2a}
+.pill{display:inline-block;padding:2px 6px;border-radius:3px;font-size:0.55rem;font-weight:700}
+.pill.g{background:#14532d;color:#86efac}.pill.r{background:#450a0a;color:#fca5a5}.pill.a{background:#451a03;color:#fcd34d}
+.frow{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap}
+.fg{display:flex;flex-direction:column;gap:3px;flex:1;min-width:100px}
+.fg label{font-size:0.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;font-weight:600}
+.fg input,.fg select{background:#111;border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 10px;font-size:0.8rem;font-family:'Inter',sans-serif}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--green-dim)}
+.fg select option{background:#222}
+.badd{background:var(--green-dim);border:none;border-radius:6px;color:#fff;padding:8px 16px;font-size:0.75rem;font-weight:600;cursor:pointer; width: 100%}
+.badd:active{background:var(--green)}
+.bdel{background:transparent;border:none;color:var(--red);font-size:1.2rem;cursor:pointer;opacity:0.6}
+.bdel:active{opacity:1}
+
+/* MODAL */
+#rmod{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;align-items:center;justify-content:center}
+#rmod.on{display:flex}
+.rpaper{background:#fff;color:#111;width:320px;border-radius:8px;overflow:hidden;animation:pop 0.22s ease;box-shadow:0 0 40px rgba(0,0,0,0.7)}
+@keyframes pop{from{transform:scale(0.88);opacity:0}to{transform:scale(1);opacity:1}}
+.rph{background:#111;color:#fff;padding:15px;text-align:center}
+.rphs{font-family:var(--head);font-size:1.2rem;font-weight:700;letter-spacing:2px;color:var(--green)}
+.rphs span{color:var(--amber)}
+.rphsub{font-family:var(--mono);font-size:0.55rem;color:#888;letter-spacing:1px;margin-top:2px}
+.rpb{padding:15px;background:#fff}
+.rpmeta{font-family:var(--mono);font-size:0.65rem;color:#666;margin-bottom:10px}
+.rpdiv{border:none;border-top:1px dashed #ccc;margin:6px 0}
+.rpline{display:flex;justify-content:space-between;font-family:var(--mono);font-size:0.7rem;color:#333;padding:2px 0}
+.rpline .n{color:#555;max-width:60%}
+.rptot{display:flex;justify-content:space-between;font-family:var(--mono);font-size:1rem;font-weight:700;color:#111;padding:8px 0 4px;border-top:2px solid #111}
+.rpqr{display:flex;justify-content:center;margin:15px 0}
+.rpfoot{text-align:center;font-family:var(--mono);font-size:0.55rem;color:#aaa;padding-bottom:5px}
+.rmbts{display:flex;padding:10px 15px;background:#f5f5f5;border-top:1px solid #ddd}
+.rcl{flex:1;background:#111;color:#fff;border:none;border-radius:6px;padding:12px;font-size:0.9rem;font-weight:700;cursor:pointer;font-family:var(--head);letter-spacing:1px}
+
+#notif{position:fixed;top:10px;right:10px;left:10px;background:#111;border:1px solid var(--green);color:var(--green);padding:8px 14px;border-radius:6px;font-size:0.75rem;font-family:var(--mono);z-index:900;transform:translateY(-150%);transition:transform 0.22s ease;letter-spacing:0.5px; text-align: center}
+#notif.on{transform:translateY(0)}
+#notif.err{border-color:var(--red);color:var(--red)}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="lbox">
+    <div class="llogo">ASADBEK<span>MKT</span></div>
+    <div class="lsub">KASSA TIZIMI v2.0</div>
+    <div class="pdots">
+      <div class="pd" id="d1"></div><div class="pd" id="d2"></div>
+      <div class="pd" id="d3"></div><div class="pd" id="d4"></div>
+    </div>
+    <div class="npad">
+      <button class="nb" onclick="pp('1')">1</button><button class="nb" onclick="pp('2')">2</button><button class="nb" onclick="pp('3')">3</button>
+      <button class="nb" onclick="pp('4')">4</button><button class="nb" onclick="pp('5')">5</button><button class="nb" onclick="pp('6')">6</button>
+      <button class="nb" onclick="pp('7')">7</button><button class="nb" onclick="pp('8')">8</button><button class="nb" onclick="pp('9')">9</button>
+      <button class="nb del" onclick="pd()">⌫</button><button class="nb" onclick="pp('0')">0</button><button class="nb" onclick="pc()">C</button>
+    </div>
+    <div class="lerr" id="lerr"></div>
+    <div class="lhint">BOSHLIQ: 1111 &nbsp;|&nbsp; ISHCHI: 0000</div>
+  </div>
+</div>
+
+<header class="hdr" id="hdr" style="display:none">
+  <div class="hlogo">ASADBEK<span>MKT</span></div>
+  <div class="hright">
+    <span class="hclock" id="clk"></span>
+    <span class="rtag" id="rtag"></span>
+    <button class="hbtn" onclick="logout()">CHIQISH</button>
+  </div>
+</header>
+
+<div id="app">
+  <!-- BOSS -->
+  <div id="bmode" style="display:none;flex:1;overflow:hidden;flex-direction:column">
+    <div class="bwrap">
+      <div class="btabs">
+        <button class="btab on" onclick="btab('bs',this)">STATISTIKA</button>
+        <button class="btab" onclick="btab('bm',this)">MAHSULOTLAR</button>
+        <button class="btab" onclick="btab('br',this)">RASXODLAR</button>
+        <button class="btab" onclick="btab('bc',this)">CHEKLAR</button>
+      </div>
+
+      <div id="bs">
+        <div class="srow">
+          <div class="sb"><div class="sbl">Savdo</div><div class="sbv a" id="ssv">0</div></div>
+          <div class="sb"><div class="sbl">Foyda</div><div class="sbv g" id="sfo">0</div></div>
+          <div class="sb"><div class="sbl">Rasxod</div><div class="sbv r" id="srx">0</div></div>
+          <div class="sb"><div class="sbl">Cheklar</div><div class="sbv b" id="sch">0</div></div>
+        </div>
+        <div class="sec">
+          <div class="sech"><div class="secht">OXIRGI CHEKLAR</div></div>
+          <table class="pt" style="width:100%;border-collapse:collapse">
+            <thead><tr><th>#</th><th>VAQT</th><th>MAHSULOTLAR</th><th>SUMMA</th></tr></thead>
+            <tbody id="stb"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="bm" style="display:none">
+        <div class="sec" style="margin-bottom:10px">
+          <div class="sech"><div class="secht">MAHSULOT QO'SHISH</div></div>
+          <div class="secb">
+            <div class="frow">
+              <div class="fg"><label>Nomi</label><input id="fn" placeholder="Tuxum..."></div>
+              <div class="fg" style="max-width:80px"><label>Birlik</label><select id="fu"><option>dona</option><option>kg</option><option>litr</option><option>paket</option></select></div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label>Tan narxi</label><input id="fc" type="number" placeholder="0"></div>
+              <div class="fg"><label>Sotuv narxi</label><input id="fp" type="number" placeholder="0"></div>
+              <div class="fg"><label>Miqdori</label><input id="fq" type="number" placeholder="0"></div>
+              <div class="fg"><label>Barkod</label><input id="fb" placeholder="ixtiyoriy"></div>
+            </div>
+            <button class="badd" onclick="addP()">+ QO'SHISH</button>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sech"><div class="secht">MAHSULOTLAR</div></div>
+          <table class="pt" style="width:100%;border-collapse:collapse">
+            <thead><tr><th>NOMI</th><th>BIRLIK</th><th>TAN NARX</th><th>NARX</th><th>QOL.</th><th></th></tr></thead>
+            <tbody id="mtb"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="br" style="display:none">
+        <div class="sec" style="margin-bottom:10px">
+          <div class="sech"><div class="secht">RASXOD QO'SHISH</div></div>
+          <div class="secb">
+            <div class="frow">
+              <div class="fg"><label>Nomi</label><input id="rn" placeholder="Ijara, elektr..."></div>
+              <div class="fg"><label>Summa</label><input id="ra" type="number" placeholder="0"></div>
+            </div>
+            <button class="badd" onclick="addRx()">QO'SHISH</button>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sech"><div class="secht">RASXODLAR</div></div>
+          <table class="pt" style="width:100%;border-collapse:collapse">
+            <thead><tr><th>NOMI</th><th>SUMMA</th><th>SANA</th></tr></thead>
+            <tbody id="rtb"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="bc" style="display:none">
+        <div class="sec">
+          <div class="sech"><div class="secht">BARCHA CHEKLAR</div></div>
+          <table class="pt" style="width:100%;border-collapse:collapse">
+            <thead><tr><th>#</th><th>VAQT</th><th>MAHSULOTLAR</th><th>SUMMA</th></tr></thead>
+            <tbody id="ctb"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKER POS -->
+  <div id="wmode" style="display:none" class="pos">
+    <div class="left" onclick="focusScanner(event)">
+      <div class="sbar">
+        <input id="srch" placeholder="Qidirish..." oninput="fprod()" autocomplete="off">
+        <button class="scbtn" onclick="document.getElementById('bci').focus()">[SKANER]</button>
+      </div>
+      <div class="bcrow">
+        <input id="bci" placeholder="Barkod kiriting..." autocomplete="off" autofocus>
+        <button onclick="doScan()">QIDIR</button>
+      </div>
+      <div class="tabs">
+        <div class="tab on" onclick="setTab('all',this)">BARCHASI</div>
+        <div class="tab" onclick="setTab('dona',this)">DONA</div>
+        <div class="tab" onclick="setTab('kg',this)">KG</div>
+        <div class="tab" onclick="setTab('litr',this)">LITR</div>
+        <div class="tab" onclick="setTab('paket',this)">PAKET</div>
+      </div>
+      <div class="pgrid" id="pgrid"></div>
+    </div>
+    <div class="right">
+      <div class="rhead">
+        <div class="rht">SAVAT</div>
+        <div class="rhc" id="rcnt">0 ta</div>
+      </div>
+      <div class="tape" id="tape"><div class="remp">[ BO'SH ]</div></div>
+      <div class="tarea">
+        <div class="trows">
+          <div class="trow"><span>Jami:</span><span id="tit">0 ta</span></div>
+        </div>
+        <div class="tmain">
+          <div class="tml">SUMMA</div>
+          <div class="tmv" id="tval">0 so'm</div>
+        </div>
+        <div class="abts">
+          <button class="bpay" id="paybtn" onclick="checkout()" disabled>TO'LASH</button>
+          <button class="bclr" onclick="clearCart()">TOZALA</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="rmod">
+  <div class="rpaper">
+    <div class="rph">
+      <div class="rphs">ASADBEK<span>MKT</span></div>
+      <div class="rphsub">SAVDO CHEKI</div>
+    </div>
+    <div class="rpb">
+      <div class="rpmeta" id="rmeta"></div>
+      <hr class="rpdiv">
+      <div id="rlines"></div>
+      <hr class="rpdiv">
+      <div class="rptot"><span>JAMI:</span><span id="rtot"></span></div>
+      <div class="rpqr"><div id="rqr"></div></div>
+      <hr class="rpdiv">
+      <div class="rpfoot">XARID UCHUN RAHMAT!<br>Asadbek Market</div>
+    </div>
+    <div class="rmbts"><button class="rcl" onclick="closeR()">YOPISH</button></div>
+  </div>
+</div>
+<div id="notif"></div>
+
+<script>
+var pin='',role=null,ctab='all';
+var P=JSON.parse(localStorage.getItem('am_p')||'[]');
+var S=JSON.parse(localStorage.getItem('am_s')||'[]');
+var R=JSON.parse(localStorage.getItem('am_r')||'[]');
+var cart=[];
+var CN=parseInt(localStorage.getItem('am_cn')||'1');
+
+function sp(){localStorage.setItem('am_p',JSON.stringify(P))}
+function ss(){localStorage.setItem('am_s',JSON.stringify(S))}
+function sr(){localStorage.setItem('am_r',JSON.stringify(R))}
+function sc(){localStorage.setItem('am_cn',CN+'')}
+
+if(!P.length){
+  P=[
+    {id:1,name:'Tuxum',unit:'dona',cost:800,price:1000,qty:100,barcode:'001'},
+    {id:2,name:'Pepsi 1L',unit:'dona',cost:4500,price:6000,qty:50,barcode:'002'},
+    {id:3,name:'Non',unit:'dona',cost:2000,price:2500,qty:30,barcode:'003'},
+    {id:4,name:'Shakar',unit:'kg',cost:10000,price:13000,qty:20,barcode:'004'},
+    {id:5,name:"Yog'",unit:'litr',cost:15000,price:18000,qty:15,barcode:'005'},
+    {id:6,name:'Tuz',unit:'kg',cost:2000,price:3000,qty:25,barcode:'006'},
+    {id:7,name:'Guruch',unit:'kg',cost:8000,price:10000,qty:30,barcode:'007'},
+    {id:8,name:'Makaron',unit:'paket',cost:5000,price:7000,qty:40,barcode:'008'},
+  ];sp();
+}
+
+function fmt(n){return(n||0).toLocaleString('uz-UZ')+" so'm"}
+function fmtT(iso){var d=new Date(iso);return d.toLocaleDateString('uz-UZ')+' '+d.toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})}
+
+function notif(m,e){
+  var el=document.getElementById('notif');
+  el.textContent=m;el.className='on'+(e?' err':'');
+  setTimeout(()=>{el.className=''},2000);
+}
+
+// SCANNER FOCUS
+function focusScanner(e){
+  if(role!=='worker')return;
+  if(e && (e.target.tagName==='INPUT' || e.target.tagName==='BUTTON' || e.target.tagName==='SELECT')) return;
+  var inp=document.getElementById('bci');
+  if(inp) inp.focus();
+}
+
+// PIN
+function pp(d){if(pin.length>=4)return;pin+=d;ud();if(pin.length===4)setTimeout(ck,160)}
+function pd(){pin=pin.slice(0,-1);ud()}
+function pc(){pin='';ud()}
+function ud(){for(var i=1;i<=4;i++)document.getElementById('d'+i).classList.toggle('on',i<=pin.length)}
+function ck(){
+  if(pin==='1111'){role='boss';enter();}
+  else if(pin==='0000'){role='worker';enter();}
+  else{
+    document.getElementById('lerr').textContent='XATO!';
+    pin='';ud();setTimeout(()=>{document.getElementById('lerr').textContent=''},1600);
+  }
+}
+function enter(){
+  document.getElementById('login').style.display='none';
+  var h=document.getElementById('hdr');h.style.display='flex';
+  var a=document.getElementById('app');a.style.display='flex';a.style.flex='1';a.style.overflow='hidden';a.style.flexDirection='column';
+  document.getElementById('rtag').textContent=role==='boss'?'BOSHLIQ':'ISHCHI';
+  if(role==='boss'){
+    document.getElementById('bmode').style.display='flex';
+    document.getElementById('wmode').style.display='none';
+    refStats();rfMh();rfRx();rfCh();
+  } else {
+    document.getElementById('wmode').style.display='flex';
+    document.getElementById('bmode').style.display='none';
+    rfPgrid();
+    setTimeout(focusScanner, 300);
+  }
+  tick();setInterval(tick,30000);
+}
+function logout(){
+  pin='';role=null;ud();cart=[];
+  document.getElementById('login').style.display='flex';
+  document.getElementById('hdr').style.display='none';
+  document.getElementById('app').style.display='none';
+}
+function tick(){var d=new Date();document.getElementById('clk').textContent=d.toLocaleDateString('uz-UZ')+' '+d.toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})}
+
+// BOSS TABS
+function btab(id,btn){
+  document.querySelectorAll('.btab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  ['bs','bm','br','bc'].forEach(t=>document.getElementById(t).style.display='none');
+  document.getElementById(id).style.display='block';
+  if(id==='bs')refStats();if(id==='bm')rfMh();if(id==='br')rfRx();if(id==='bc')rfCh();
+}
+
+function refStats(){
+  var today=new Date().toDateString();
+  var ts=S.filter(s=>new Date(s.time).toDateString()===today);
+  var sv=ts.reduce((a,s)=>a+s.total,0);
+  var co=ts.reduce((a,s)=>a+s.cost,0);
+  var rx=R.filter(r=>new Date(r.time).toDateString()===today).reduce((a,r)=>a+r.amount,0);
+  document.getElementById('ssv').textContent=fmt(sv);
+  document.getElementById('sfo').textContent=fmt(sv-co-rx);
+  document.getElementById('srx').textContent=fmt(rx);
+  document.getElementById('sch').textContent=ts.length+' ta';
+  var tb=document.getElementById('stb');
+  var r=[...S].reverse().slice(0,6);
+  tb.innerHTML=r.length?r.map(s=>`<tr><td style="color:var(--amber);font-family:var(--mono)">#${s.id}</td><td style="font-size:0.65rem">${fmtT(s.time)}</td><td style="font-size:0.7rem">${s.items.map(i=>i.name).join(', ')}</td><td style="color:var(--green);font-family:var(--mono)">${fmt(s.total)}</td></tr>`).join('')
+    :'<tr><td colspan="4" style="text-align:center;padding:15px;color:var(--text3);font-size:0.7rem">— hali chek yo\'q —</td></tr>';
+}
+
+function rfMh(){
+  var tb=document.getElementById('mtb');
+  tb.innerHTML=P.length?P.map(p=>`<tr>
+    <td><b style="color:var(--text)">${p.name}</b>${p.barcode?`<span style="color:var(--text3);font-size:0.55rem;font-family:var(--mono)"> [${p.barcode}]</span>`:''}</td>
+    <td style="color:var(--text3)">${p.unit}</td>
+    <td style="font-family:var(--mono);font-size:0.7rem">${fmt(p.cost)}</td>
+    <td style="font-family:var(--mono);color:var(--green);font-size:0.7rem">${fmt(p.price)}</td>
+    <td><span class="pill ${p.qty>10?'g':p.qty>0?'a':'r'}">${p.qty}</span></td>
+    <td><button class="bdel" onclick="delP(${p.id})">✕</button></td>
+  </tr>`).join(''):'<tr><td colspan="6" style="text-align:center;padding:15px;color:var(--text3);font-size:0.7rem">— mahsulot yo\'q —</td></tr>';
+}
+function addP(){
+  var n=document.getElementById('fn').value.trim();
+  var u=document.getElementById('fu').value;
+  var c=parseInt(document.getElementById('fc').value)||0;
+  var p=parseInt(document.getElementById('fp').value)||0;
+  var q=parseInt(document.getElementById('fq').value)||0;
+  var b=document.getElementById('fb').value.trim();
+  if(!n){notif('NOMI KIRITING',true);return}
+  if(!p){notif('NARX KIRITING',true);return}
+  P.push({id:Date.now(),name:n,unit:u,cost:c,price:p,qty:q,barcode:b});
+  sp();rfMh();rfPgrid();
+  ['fn','fc','fp','fq','fb'].forEach(id=>{document.getElementById(id).value=''});
+  notif('QOSHILDI');
+}
+function delP(id){
+  if(!confirm('O\'chirishni xohlaysizmi?'))return;
+  P=P.filter(p=>p.id!==id);sp();rfMh();rfPgrid();notif('O\'CHIRILDI');
+}
+
+function rfRx(){
+  var tb=document.getElementById('rtb');
+  tb.innerHTML=R.length?[...R].reverse().map(r=>`<tr><td>${r.name}</td><td style="color:var(--red);font-family:var(--mono);font-size:0.7rem">-${fmt(r.amount)}</td><td style="font-size:0.6rem;color:var(--text3)">${fmtT(r.time)}</td></tr>`).join('')
+    :'<tr><td colspan="3" style="text-align:center;padding:15px;color:var(--text3);font-size:0.7rem">— rasxod yo\'q —</td></tr>';
+}
+function addRx(){
+  var n=document.getElementById('rn').value.trim();
+  var a=parseInt(document.getElementById('ra').value)||0;
+  if(!n||!a){notif('TO\'LDIRING',true);return}
+  R.push({name:n,amount:a,time:new Date().toISOString()});
+  sr();rfRx();refStats();
+  document.getElementById('rn').value='';document.getElementById('ra').value='';
+  notif('RASXOD QOSHILDI');
+}
+function rfCh(){
+  var tb=document.getElementById('ctb');
+  tb.innerHTML=S.length?[...S].reverse().map(s=>`<tr><td style="color:var(--amber);font-family:var(--mono)">#${s.id}</td><td style="font-size:0.65rem">${fmtT(s.time)}</td><td style="font-size:0.7rem">${s.items.map(i=>i.name+'×'+i.qty).join(', ')}</td><td style="color:var(--green);font-family:var(--mono)">${fmt(s.total)}</td></tr>`).join('')
+    :'<tr><td colspan="4" style="text-align:center;padding:15px;color:var(--text3);font-size:0.7rem">— chek yo\'q —</td></tr>';
+}
+
+// WORKER
+function setTab(t,btn){
+  ctab=t;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  rfPgrid();
+  focusScanner();
+}
+function fprod(){rfPgrid()}
+function rfPgrid(){
+  var q=(document.getElementById('srch')?document.getElementById('srch').value:'').toLowerCase();
+  var list=P.filter(p=>p.name.toLowerCase().includes(q)&&(ctab==='all'||p.unit===ctab));
+  var g=document.getElementById('pgrid');
+  g.innerHTML=list.length?list.map(p=>`<div class="pc ${p.qty<=0?'out':''}" onclick="${p.qty>0?'addC('+p.id+')':''}">
+    <div class="pcn">${p.name}</div>
+    <div class="pcp">${p.price.toLocaleString()}</div>
+    <div class="pcq">${p.qty} ${p.unit}</div>
+  </div>`).join(''):'<div style="padding:20px;text-align:center;color:var(--text3);font-size:0.7rem;font-family:var(--mono)">[TOPILMADI]</div>';
+}
+
+function addC(id){
+  var p=P.find(x=>x.id===id);
+  if(!p||p.qty<=0){notif('TUGAGAN!',true);return}
+  var ex=cart.find(c=>c.id===id);
+  if(ex){if(ex.qty>=p.qty){notif('OMBORDA YETARLI YOQ!',true);return}ex.qty++;}
+  else cart.push({id:p.id,name:p.name,unit:p.unit,price:p.price,cost:p.cost,qty:1});
+  rCart();focusScanner();notif(p.name+' QOSHILDI');
+}
+
+function doScan(){
+  var v=document.getElementById('bci').value.trim();
+  if(!v)return;
+  var p=P.find(x=>x.barcode===v);
+  if(p){
+    addC(p.id);
+    document.getElementById('bci').value='';
+  } else {
+    notif('BARKOD TOPILMADI',true);
+    document.getElementById('bci').select();
+  }
+  focusScanner();
+}
+
+function rCart(){
+  var tape=document.getElementById('tape');
+  if(!cart.length){
+    tape.innerHTML='<div class="remp">[ BO\'SH ]</div>';
+    document.getElementById('rcnt').textContent='0 ta';
+    document.getElementById('tit').textContent='0 ta';
+    document.getElementById('tval').textContent="0 so'm";
+    document.getElementById('paybtn').disabled=true;
+    focusScanner();
+    return;
+  }
+  tape.innerHTML=cart.map((it,i)=>`<div class="ri">
+    <div class="rinum">${i+1}</div>
+    <div class="riinfo">
+      <div class="riname">${it.name}</div>
+      <div class="risub">${it.price.toLocaleString()} × ${it.qty} ${it.unit}</div>
+    </div>
+    <div class="riqc">
+      <button class="riqb" onclick="cq(${i},-1)">-</button>
+      <div class="riqn">${it.qty}</div>
+      <button class="riqb" onclick="cq(${i},1)">+</button>
+    </div>
+    <div class="ripr">${(it.price*it.qty).toLocaleString()}</div>
+    <button class="ridel" onclick="remC(${i})">✕</button>
+  </div>`).join('');
+  var tot=cart.reduce((a,c)=>a+c.price*c.qty,0);
+  var cnt=cart.reduce((a,c)=>a+c.qty,0);
+  document.getElementById('rcnt').textContent=cnt+' ta';
+  document.getElementById('tit').textContent=cnt+' ta';
+  document.getElementById('tval').textContent=fmt(tot);
+  document.getElementById('paybtn').disabled=false;
+  focusScanner();
+}
+function cq(i,d){cart[i].qty=Math.max(1,cart[i].qty+d);rCart()}
+function remC(i){cart.splice(i,1);rCart()}
+function clearCart(){cart=[];rCart()}
+
+function checkout(){
+  if(!cart.length)return;
+  var tot=cart.reduce((a,c)=>a+c.price*c.qty,0);
+  var cost=cart.reduce((a,c)=>a+(c.cost||0)*c.qty,0);
+  var now=new Date().toISOString();
+  var sid=CN++;sc();
+  cart.forEach(it=>{var p=P.find(x=>x.id===it.id);if(p)p.qty=Math.max(0,p.qty-it.qty);});
+  sp();
+  var sale={id:sid,time:now,items:cart.map(c=>({...c})),total:tot,cost:cost};
+  S.push(sale);ss();
+  showR(sale);
+}
+
+function showR(sale){
+  document.getElementById('rmeta').textContent='Chek #'+sale.id+'   '+fmtT(sale.time);
+  document.getElementById('rlines').innerHTML=sale.items.map(it=>`<div class="rpline"><span class="n">${it.name} (${it.qty} ${it.unit})</span><span>${(it.price*it.qty).toLocaleString()} so'm</span></div>`).join('');
+  document.getElementById('rtot').textContent=fmt(sale.total);
+  var qc=document.getElementById('rqr');qc.innerHTML='';
+  try{
+    new QRCode(qc,{text:'AsadbekMarket|#'+sale.id+'|'+sale.total,width:90,height:90,colorDark:'#111',colorLight:'#fff'});
+  }catch(e){qc.innerHTML='<div style="width:90px;height:90px;border:1px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:0.55rem;color:#999">QR</div>';}
+  document.getElementById('rmod').classList.add('on');
+}
+function closeR(){
+  document.getElementById('rmod').classList.remove('on');
+  cart=[];rCart();rfPgrid();notif('SAVDO YAKUNLANDI');
+  focusScanner();
+}
+
+document.addEventListener('keydown',function(e){
+  if(role!=='worker')return;
+  if(document.activeElement===document.getElementById('bci')&&e.key==='Enter'){e.preventDefault();doScan();}
+});
+</script>
+</body>
+</html>
